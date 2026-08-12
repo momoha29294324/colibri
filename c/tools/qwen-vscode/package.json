@@ -1,0 +1,104 @@
+{
+  "name": "qwen-local-chat",
+  "displayName": "Qwen Local Chat (Colibri ACCEL8)",
+  "description": "Chat with the local Qwen3-30B-A3B running on the frozen qwen3moe-accel8 engine",
+  "version": "1.0.0",
+  "publisher": "moscale",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "qwenLocal",
+          "title": "Qwen Local",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "qwenLocal": [
+        {
+          "id": "qwenLocal.chatView",
+          "name": "Chat",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "qwenLocal.startServer", "title": "Qwen Local: Start Server" },
+      { "command": "qwenLocal.stopServer", "title": "Qwen Local: Stop Server" },
+      { "command": "qwenLocal.openChat", "title": "Qwen Local: Open Chat" },
+      { "command": "qwenLocal.askAboutSelection", "title": "Qwen Local: Ask About Selection" },
+      { "command": "qwenLocal.askAboutActiveFile", "title": "Qwen Local: Ask About Active File" },
+      { "command": "qwenLocal.clearChat", "title": "Qwen Local: Clear Chat" },
+      { "command": "qwenLocal.stopGeneration", "title": "Qwen Local: Stop Generation" },
+      { "command": "qwenLocal.restartEngine", "title": "Qwen Local: Restart Engine (hard stop)" },
+      { "command": "qwenLocal.showServerLog", "title": "Qwen Local: Show Server Log" }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "qwenLocal.askAboutSelection",
+          "when": "editorHasSelection",
+          "group": "z_qwen@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "qwenLocal.askAboutSelection",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q",
+        "when": "editorHasSelection"
+      }
+    ],
+    "configuration": {
+      "title": "Qwen Local Chat",
+      "properties": {
+        "qwenLocal.serverScript": {
+          "type": "string",
+          "default": "",
+          "description": "Path to qwen-local-server/server.js. Empty = the copy shipped next to this extension."
+        },
+        "qwenLocal.binaryPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the qwen3moe-accel8 executable. Empty = the server's own default."
+        },
+        "qwenLocal.modelPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the model snapshot directory. Empty = ~/Models/qwen3-30b-a3b-2507-colibri-q4."
+        },
+        "qwenLocal.host": { "type": "string", "default": "127.0.0.1", "description": "Bind address. Keep it on localhost." },
+        "qwenLocal.port": { "type": "number", "default": 8737, "description": "Server port." },
+        "qwenLocal.ctx": { "type": "number", "default": 2048, "description": "ACCEL8 CTX (1..4096). Applied when the engine starts." },
+        "qwenLocal.maxNew": { "type": "number", "default": 512, "description": "ACCEL8 MAX_NEW. Applied when the engine starts." },
+        "qwenLocal.temperature": { "type": "number", "default": 0.6, "description": "ACCEL8 TEMP. Applied when the engine starts." },
+        "qwenLocal.nucleus": { "type": "number", "default": 0.95, "description": "ACCEL8 NUCLEUS (top-p). Applied when the engine starts." },
+        "qwenLocal.cache": { "type": "number", "default": 10, "description": "ACCEL8 argv[1] — expert cache blocks per layer. GOLD: 10." },
+        "qwenLocal.bits": { "type": "number", "default": 4, "description": "ACCEL8 argv[2] — quantisation bits. GOLD: 4." },
+        "qwenLocal.systemPrompt": {
+          "type": "string",
+          "default": "You are Qwen, a concise coding assistant running locally. Prefer short answers and complete, runnable code.",
+          "description": "Folded into the first turn of the engine context (ACCEL8 has no system role)."
+        },
+        "qwenLocal.autoStartServer": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start (or adopt) the local server the first time the chat view is opened."
+        },
+        "qwenLocal.nodePath": {
+          "type": "string",
+          "default": "",
+          "description": "Node executable used to run the server. Empty = the VS Code runtime in Node mode."
+        }
+      }
+    }
+  }
+}

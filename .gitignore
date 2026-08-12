@@ -18,6 +18,11 @@ c/olmoe
 c/inkling
 c/qwen3moe
 c/qwen3moe.exe
+c/qwen3moe-accel
+c/qwen3moe-accel[0-9]
+c/qwen3moe-accel[0-9].FROZEN
+c/tools/expert_read_probe
+c/tools/sgemv_exact_probe
 c/olmoe.exe
 c/iobench
 c/iobench.exe
@@ -63,6 +68,8 @@ c/backend_metal_test
 c/tests/test_tier
 c/mio_env/
 c/bench/
+c/qwen3moe_bench/
+c/qwen3moe_bench_i8/
 c/tests/test_decode_batch
 c/tests/test_i4_acc512
 c/tests/test_idot

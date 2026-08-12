@@ -1,0 +1,5 @@
+test/**
+install.sh
+package.sh
+.vscodeignore
+server/test/**

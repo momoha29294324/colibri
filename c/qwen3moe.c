@@ -1037,8 +1037,14 @@ static void run_chat(Model *m, Tok *T, int ctx_cap) {
             continue;
         }
 
+        double prefill_t0 = now_s();
         float *logit = step(m, newids, nn, hist_len);
+        double prefill_s = now_s() - prefill_t0;
         hist_len += nn;
+
+        unsigned long long hits0 = m->hits;
+        unsigned long long miss0 = m->miss;
+        double decode_t0 = now_s();
 
         /* Every token counted in hist_len must have gone through step() exactly
          * once (that's what writes its KV-cache slot) — otherwise a later turn's
@@ -1060,9 +1066,18 @@ static void run_chat(Model *m, Tok *T, int ctx_cap) {
             }
         }
 
+        double decode_s = now_s() - decode_t0;
+        unsigned long long dh = m->hits - hits0;
+        unsigned long long dm = m->miss - miss0;
+        double cache_rate = (dh + dm) ? 100.0 * dh / (dh + dm) : 0.0;
+
         int outn = tok_decode(T, gen, ngen, outbuf, 65535);
         outbuf[outn] = 0;
         printf("%s\n", outbuf);
+        fprintf(stderr,
+                "[bench] generated=%d | decode=%.2fs | %.2f tok/s | prefill=%.2fs | cache=%.1f%% | RSS=%.2f GB\n",
+                ngen, decode_s, decode_s > 0 ? ngen / decode_s : 0.0,
+                prefill_s, cache_rate, rss_gb());
         fflush(stdout);
     }
     free(line); free(turn); free(newids); free(gen); free(outbuf); free(hist);
